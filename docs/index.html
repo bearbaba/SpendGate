@@ -3,127 +3,500 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SpendGate — Evidence-Gated Agent Payments on Aevum</title>
-<meta name="description" content="SpendGate checks an AI agent's payment evidence and budgets before tUSD8 moves: ALLOW, REVIEW or BLOCK, with a hash-chained on-chain receipt for every decision. Built for Aevum Builder Challenge #1 on QDay Aevum Testnet." />
+<title>SpendGate — The Evidence Gate for AI Agent Payments</title>
+<meta name="description" content="SpendGate is an evidence-gated payment firewall for AI agents on QDay Aevum Testnet: every tUSD8 payment is checked against evidence and budget policy before money moves — ALLOW, REVIEW or BLOCK, with a hash-chained on-chain receipt for every decision." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 54 12v20c0 14-9 22-22 28C19 54 10 46 10 32V12z' fill='%230d1526' stroke='%232dd4bf' stroke-width='4'/%3E%3Crect x='22' y='18' width='5' height='26' rx='2' fill='%232dd4bf'/%3E%3Crect x='30' y='18' width='5' height='26' rx='2' fill='%23f5c451'/%3E%3Crect x='38' y='18' width='5' height='26' rx='2' fill='%232dd4bf'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="vendor/fonts.css" />
 <link rel="stylesheet" href="styles.css" />
-<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+<script src="vendor/ethers.umd.min.js"></script>
 </head>
 <body>
-<header class="topbar">
-  <div class="brand">
-    <div class="logo" aria-hidden="true">SG</div>
+<div class="shell">
+
+  <!-- ======================= SIDEBAR ======================= -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 64 64" fill="none">
+          <path d="M32 3 55 11.5V32c0 14.5-9.5 23-23 29C18.5 55 9 46.5 9 32V11.5Z" fill="rgba(45,212,191,.08)" stroke="#2dd4bf" stroke-width="3.5"/>
+          <rect x="21" y="17" width="5.5" height="28" rx="2.5" fill="#2dd4bf"/>
+          <rect x="29.5" y="17" width="5.5" height="28" rx="2.5" fill="#f5c451"/>
+          <rect x="38" y="17" width="5.5" height="28" rx="2.5" fill="#2dd4bf"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Spend<span>Gate</span></div>
+        <div class="brand-sub">Agent payment firewall</div>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      <div class="nav-label">Monitor</div>
+      <a class="nav-item" href="#overview" data-view="overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+        <span>Overview</span>
+      </a>
+      <a class="nav-item" href="#payments" data-view="payments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h13M13 3l4 4-4 4M20 17H7M11 13l-4 4 4 4"/></svg>
+        <span>Payments</span>
+        <span class="nav-badge" id="navPaymentsBadge">6</span>
+      </a>
+      <a class="nav-item" href="#receipts" data-view="receipts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+        <span>Evidence &amp; Receipts</span>
+        <span class="nav-badge" id="navReceiptsBadge">8</span>
+      </a>
+
+      <div class="nav-label">Control</div>
+      <a class="nav-item" href="#policy" data-view="policy">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span>Policy &amp; Limits</span>
+      </a>
+      <a class="nav-item" href="#agents" data-view="agents">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 8V4M8 4h8"/><circle cx="9.5" cy="13.5" r="1" fill="currentColor"/><circle cx="14.5" cy="13.5" r="1" fill="currentColor"/></svg>
+        <span>Agents</span>
+      </a>
+
+      <div class="nav-label">Run</div>
+      <a class="nav-item" href="#demo" data-view="demo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 4l14 8-14 8z"/></svg>
+        <span>Demo Runner</span>
+        <span class="nav-badge nav-badge-gold">Try it</span>
+      </a>
+    </nav>
+
+    <div class="side-card">
+      <div class="side-card-head">
+        <span class="live-dot" id="sideLiveDot"></span>
+        <span id="sideNetName">QDay Aevum Testnet</span>
+      </div>
+      <div class="side-rows">
+        <div><span>Chain ID</span><strong class="mono">44005</strong></div>
+        <div><span>Block</span><strong class="mono" id="sideBlock">—</strong></div>
+        <div><span>Contract</span><a class="mono" id="sideContract" target="_blank" rel="noopener">—</a></div>
+        <div><span>Receipt head</span><strong class="mono" id="sideHead">—</strong></div>
+      </div>
+      <div class="side-links">
+        <a id="sideExplorer" target="_blank" rel="noopener">Explorer ↗</a>
+        <a id="sideRepo" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+
+    <div class="side-foot">
+      <span class="challenge-badge">Aevum Builder Challenge #1</span>
+      <p>Testnet only — tUSD8 has no monetary value.</p>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <!-- ======================= MAIN ======================= -->
+  <div class="main">
+    <header class="topbar">
+      <button class="icon-btn burger" id="burgerBtn" aria-label="Open navigation">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1 id="viewTitle">Overview</h1>
+        <p id="viewSubtitle">Live gate activity on Aevum Testnet</p>
+      </div>
+      <div class="topbar-right">
+        <span class="source-chip" id="sourceChip"><span class="live-dot"></span><span id="sourceChipText">Connecting to chain…</span></span>
+        <button class="btn btn-ghost" id="refreshBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg>
+          Refresh
+        </button>
+        <button class="btn btn-primary" id="connectBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7a2 2 0 0 1 2-2h13a1 1 0 0 1 1 1v2M3 7v10a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14" r="1.2" fill="currentColor"/></svg>
+          <span id="connectBtnText">Connect wallet</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="banner banner-error" id="chainBanner" hidden>
+      <span id="chainBannerText">Could not reach the Aevum RPC.</span>
+      <button class="btn btn-ghost btn-sm" id="bannerRetry">Retry</button>
+    </div>
+
+    <!-- ============ OVERVIEW ============ -->
+    <section class="view" id="view-overview">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">Evidence-gated payments for AI agents</div>
+          <h2>Your agent wants to spend.<br/>SpendGate checks the evidence <em>first</em>.</h2>
+          <p>An AI agent locks <strong>tUSD8</strong> in escrow with a bundle of evidence IDs. The gate evaluates evidence and budgets <strong>before</strong> any money moves — then writes a hash-chained receipt nobody can quietly rewrite.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-primary" href="#demo">Run the demo</a>
+            <a class="btn btn-ghost" href="#payments">Inspect live payments</a>
+          </div>
+        </div>
+        <div class="hero-gate" aria-hidden="true">
+          <div class="gate-scene">
+            <div class="gate-node gate-node-agent"><span class="gate-node-icon">🤖</span><span>AI Agent</span></div>
+            <div class="gate-track"><span class="coin" id="heroCoin">◉</span></div>
+            <div class="gate-door" id="heroGate">
+              <span class="gate-bar"></span><span class="gate-bar"></span><span class="gate-bar"></span><span class="gate-bar"></span>
+              <span class="gate-sign" id="heroGateSign">CHECKING EVIDENCE</span>
+            </div>
+            <div class="gate-track gate-track-out"></div>
+            <div class="gate-node gate-node-payee"><span class="gate-node-icon">🏪</span><span>Payee</span></div>
+          </div>
+          <div class="gate-verdicts">
+            <span class="verdict verdict-allow">✓ ALLOW · release</span>
+            <span class="verdict verdict-review">◐ REVIEW · hold</span>
+            <span class="verdict verdict-block">✕ BLOCK · refund</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="kpi-grid" id="kpiGrid">
+        <article class="kpi kpi-allow">
+          <div class="kpi-head"><span class="kpi-icon">✓</span><span>Released to payees</span></div>
+          <div class="kpi-value"><span data-count id="kpiReleased">0.00</span><small>tUSD8</small></div>
+          <div class="kpi-sub" id="kpiReleasedSub">across ALLOW payments</div>
+        </article>
+        <article class="kpi kpi-review">
+          <div class="kpi-head"><span class="kpi-icon">◐</span><span>Held in escrow</span></div>
+          <div class="kpi-value"><span data-count id="kpiEscrowed">0.00</span><small>tUSD8</small></div>
+          <div class="kpi-sub" id="kpiEscrowedSub">waiting on human review</div>
+        </article>
+        <article class="kpi kpi-block">
+          <div class="kpi-head"><span class="kpi-icon">✕</span><span>Refunded by BLOCK</span></div>
+          <div class="kpi-value"><span data-count id="kpiRefunded">0.00</span><small>tUSD8</small></div>
+          <div class="kpi-sub" id="kpiRefundedSub">returned in the same tx</div>
+        </article>
+        <article class="kpi kpi-neutral">
+          <div class="kpi-head"><span class="kpi-icon">⛓</span><span>Payments evaluated</span></div>
+          <div class="kpi-value"><span data-count id="kpiPayments">0</span><small>on-chain</small></div>
+          <div class="kpi-sub" id="kpiPaymentsSub">every one with a receipt</div>
+        </article>
+      </div>
+
+      <div class="grid grid-3-2">
+        <article class="card">
+          <div class="card-head">
+            <div><h3>Gate decisions</h3><p>Every verdict the contract has recorded</p></div>
+            <a class="card-link" href="#receipts">Receipt chain →</a>
+          </div>
+          <div class="donut-wrap">
+            <div class="donut" id="donut">
+              <svg viewBox="0 0 120 120">
+                <circle class="donut-track" cx="60" cy="60" r="48"/>
+                <circle class="donut-seg seg-allow" cx="60" cy="60" r="48"/>
+                <circle class="donut-seg seg-review" cx="60" cy="60" r="48"/>
+                <circle class="donut-seg seg-block" cx="60" cy="60" r="48"/>
+              </svg>
+              <div class="donut-center"><strong id="donutTotal">–</strong><span>receipts</span></div>
+            </div>
+            <ul class="legend" id="donutLegend"></ul>
+          </div>
+          <div class="decision-cards">
+            <div class="decision-card dc-allow"><strong>✓ ALLOW</strong><span>Evidence and budgets pass. Funds release to the payee.</span></div>
+            <div class="decision-card dc-review"><strong>◐ REVIEW</strong><span>A human should look. Funds stay escrowed until the owner decides.</span></div>
+            <div class="decision-card dc-block"><strong>✕ BLOCK</strong><span>A hard rule failed. Funds refund to the agent in the same transaction.</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div><h3>Payment amounts</h3><p>tUSD8 per payment, colored by final verdict</p></div>
+            <a class="card-link" href="#payments">All payments →</a>
+          </div>
+          <div class="bars" id="amountBars"></div>
+          <div class="chart-note" id="amountNote"></div>
+        </article>
+      </div>
+
+      <article class="card">
+        <div class="card-head">
+          <div><h3>How the gate works</h3><p>Custody first, decision second — money only moves on ALLOW</p></div>
+        </div>
+        <ol class="flow">
+          <li>
+            <span class="flow-num">1</span>
+            <strong>Agent escrows</strong>
+            <p><code>createPayment()</code> pulls tUSD8 into SpendGate with the evidence bundle.</p>
+          </li>
+          <li>
+            <span class="flow-num">2</span>
+            <strong>Contract evaluates</strong>
+            <p>Hard rules first — duplicate or reused evidence, caps — then soft rules: evidence minimum, approval threshold, daily cap.</p>
+          </li>
+          <li>
+            <span class="flow-num">3</span>
+            <strong>Money moves only on ALLOW</strong>
+            <p>REVIEW holds funds for the owner; BLOCK refunds instantly. The agent can add evidence and re-evaluate.</p>
+          </li>
+          <li>
+            <span class="flow-num">4</span>
+            <strong>Receipts chain</strong>
+            <p>Every decision emits a receipt whose hash links to the previous one — a tamper-evident audit log.</p>
+          </li>
+        </ol>
+        <p class="trust-note">Trust model: the owner manages policies and review decisions but can never redirect escrowed funds anywhere except the original payee or back to the agent. There is no withdrawal function.</p>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div><h3>Latest gate activity</h3><p>Most recent payments from the live contract</p></div>
+          <a class="card-link" href="#payments">Open Payments →</a>
+        </div>
+        <div id="recentPayments" class="recent-list"></div>
+      </article>
+    </section>
+
+    <!-- ============ PAYMENTS ============ -->
+    <section class="view" id="view-payments">
+      <div class="toolbar">
+        <div class="filter-chips" id="paymentFilters" role="tablist" aria-label="Filter by decision">
+          <button class="chip chip-active" data-filter="ALL">All</button>
+          <button class="chip" data-filter="ALLOW"><span class="dot dot-allow"></span>ALLOW</button>
+          <button class="chip" data-filter="REVIEW"><span class="dot dot-review"></span>REVIEW</button>
+          <button class="chip" data-filter="BLOCK"><span class="dot dot-block"></span>BLOCK</button>
+          <button class="chip" data-filter="ESCROWED"><span class="dot dot-escrow"></span>In escrow</button>
+        </div>
+        <div class="toolbar-note" id="paymentsNote">Reading payments from Aevum Testnet…</div>
+      </div>
+      <div class="card card-flush">
+        <div class="table-wrap">
+          <table class="pay-table">
+            <thead>
+              <tr>
+                <th>Payment</th><th>Decision</th><th>Reason</th><th class="num">Amount</th>
+                <th>Evidence</th><th>Status</th><th>Created</th><th></th>
+              </tr>
+            </thead>
+            <tbody id="paymentsBody"></tbody>
+          </table>
+        </div>
+        <div class="empty-state" id="paymentsEmpty" hidden>
+          <div class="empty-icon">⛩</div>
+          <strong>No payments match this filter</strong>
+          <p>The gate has not recorded a payment in this state yet.</p>
+        </div>
+      </div>
+      <p class="footnote">Click any payment to open its full evidence file: decision timeline, evidence IDs, receipt hash chain and explorer links. Data is read live from the SpendGate contract — nothing here is mocked.</p>
+    </section>
+
+    <!-- ============ POLICY ============ -->
+    <section class="view" id="view-policy">
+      <div class="grid grid-3-2">
+        <article class="card">
+          <div class="card-head">
+            <div><h3>Demo agent policy</h3><p>Read live from <code>policies(agent)</code> on-chain</p></div>
+            <span class="pill pill-live">● Live</span>
+          </div>
+          <div class="policy-list" id="policyList"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div><h3>Budget gauges</h3><p>Where the demo agent stands against its limits</p></div>
+          </div>
+          <div class="gauge-block">
+            <div class="gauge-head"><span>Rolling 24h released</span><strong><span id="gaugeDailyVal">–</span> / <span id="gaugeDailyCap">–</span> tUSD8</strong></div>
+            <div class="gauge"><span id="gaugeDailyBar"></span></div>
+            <p class="gauge-note">Past the daily cap the gate stops auto-approving and routes payments to REVIEW.</p>
+          </div>
+          <div class="gauge-block">
+            <div class="gauge-head"><span>Purchase cap — “split-order”</span><strong>2.50 tUSD8 cumulative</strong></div>
+            <div class="split-bar" aria-label="Split payment visualization">
+              <span class="split-ok" style="width:56%">1.40 released</span>
+              <span class="split-blocked" style="width:44%">+1.40 blocked</span>
+            </div>
+            <p class="gauge-note">Payment #2 released 1.40. Payment #3 tried another 1.40 — each half is under the per-transaction cap, but 1.40 + 1.40 = 2.80 &gt; 2.50, so the gate BLOCKED it. <strong>The split-payment bypass is closed.</strong></p>
+          </div>
+          <div class="gauge-block">
+            <div class="gauge-head"><span>Escrow right now</span><strong id="gaugeEscrowVal">–</strong></div>
+            <p class="gauge-note">Funds only sit in escrow while a REVIEW waits for the owner. Stale reviews expire back to the agent after the review timeout.</p>
+          </div>
+        </article>
+      </div>
+
+      <div class="grid grid-2">
+        <article class="card rule-card rule-hard">
+          <div class="card-head"><div><h3>✕ Hard rules → BLOCK</h3><p>Instant refund in the same transaction</p></div></div>
+          <ul class="rule-list">
+            <li><code>NO_EVIDENCE</code><span>Payment carries no evidence at all.</span></li>
+            <li><code>EVIDENCE_DIGEST_MISMATCH</code><span>The bundle does not hash to the claimed digest.</span></li>
+            <li><code>DUPLICATE_EVIDENCE</code><span>The same evidence ID appears twice in one bundle.</span></li>
+            <li><code>EVIDENCE_REUSED</code><span>Evidence already spent by another payment.</span></li>
+            <li><code>OVER_TX_CAP</code><span>Amount above the per-transaction cap.</span></li>
+            <li><code>OVER_PURCHASE_CAP</code><span>Cumulative spend for one purchase above its cap — split payments still add up.</span></li>
+          </ul>
+        </article>
+        <article class="card rule-card rule-soft">
+          <div class="card-head"><div><h3>◐ Soft rules → REVIEW</h3><p>Funds held until a human decides</p></div></div>
+          <ul class="rule-list">
+            <li><code>INSUFFICIENT_EVIDENCE</code><span>Fewer distinct evidence IDs than the minimum — the agent can add evidence and re-evaluate automatically.</span></li>
+            <li><code>OWNER_APPROVAL_REQUIRED</code><span>Amount at or above the approval threshold.</span></li>
+            <li><code>DAILY_CAP_REVIEW</code><span>The rolling 24h released total would pass the daily cap.</span></li>
+            <li><code>PAYEE_NOT_ALLOWLISTED</code><span>Payee not on the agent's allowlist (when enabled).</span></li>
+            <li><code>EVIDENCE_CONTRADICTION</code><span>A verifier flagged contradictory evidence.</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ AGENTS ============ -->
+    <section class="view" id="view-agents">
+      <div class="grid grid-2" id="agentsGrid"></div>
+      <article class="card">
+        <div class="card-head">
+          <div><h3>Roles around the gate</h3><p>Who can do what — enforced by the contract, not by trust</p></div>
+        </div>
+        <div class="roles">
+          <div class="role">
+            <span class="role-icon">🤖</span><strong>AI Agent</strong>
+            <p>Creates payments and adds evidence. Can only spend inside its registered policy; escrowed funds can never be redirected by the agent.</p>
+          </div>
+          <div class="role">
+            <span class="role-icon">👤</span><strong>Owner</strong>
+            <p>Registers agents, sets policies, approves or rejects REVIEW payments. Approval can only release to the original payee — never anywhere else.</p>
+          </div>
+          <div class="role">
+            <span class="role-icon">🔎</span><strong>Verifier</strong>
+            <p>Flags contradictory evidence, forcing REVIEW until the owner clears it. Flags on released payments stay as post-hoc audit marks.</p>
+          </div>
+          <div class="role">
+            <span class="role-icon">🏪</span><strong>Payee</strong>
+            <p>Receives funds only on ALLOW. BLOCK and rejected payments refund the agent in full.</p>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ RECEIPTS ============ -->
+    <section class="view" id="view-receipts">
+      <article class="card">
+        <div class="card-head">
+          <div><h3>Receipt hash chain</h3><p>Each receipt commits to the previous one — rewrite history and the chain breaks</p></div>
+          <button class="btn btn-ghost" id="verifyChainBtn">Verify chain in browser</button>
+        </div>
+        <div class="chain-formula mono">receiptHash = keccak256(prevHash, paymentId, decision, reason, evidenceDigest, amount, payee, agent, timestamp)</div>
+        <div class="verify-result" id="verifyResult" hidden></div>
+        <div class="chain" id="receiptChain"></div>
+      </article>
+
+      <article class="card card-flush">
+        <div class="card-head card-head-pad">
+          <div><h3>DecisionRecorded events</h3><p>Raw evidence log, read in ≤1,000-block chunks from the deploy block (Aevum RPC limit)</p></div>
+        </div>
+        <div class="table-wrap">
+          <table class="pay-table">
+            <thead><tr><th>Receipt</th><th>Payment</th><th>Decision</th><th>Reason</th><th>Status after</th><th>Time</th><th>Tx</th></tr></thead>
+            <tbody id="receiptsBody"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
+    <!-- ============ DEMO ============ -->
+    <section class="view" id="view-demo">
+      <div class="grid grid-3-2">
+        <article class="card">
+          <div class="card-head">
+            <div><h3>Simulation runner</h3><p>Same policy logic as the contract, mirrored in your browser — no wallet needed</p></div>
+            <button class="btn btn-ghost btn-sm" id="simResetBtn">Reset simulation</button>
+          </div>
+          <div class="scenario-grid">
+            <button class="scenario sc-allow" data-scenario="allow">
+              <span class="sc-verdict">✓ ALLOW</span>
+              <strong>Clean invoice payment</strong>
+              <span>0.50 tUSD8 · 3 evidence IDs · inside every budget</span>
+            </button>
+            <button class="scenario sc-review" data-scenario="review">
+              <span class="sc-verdict">◐ REVIEW</span>
+              <strong>Large order</strong>
+              <span>2.00 tUSD8 · above the 1.50 approval threshold → owner approves</span>
+            </button>
+            <button class="scenario sc-block" data-scenario="block">
+              <span class="sc-verdict">✕ BLOCK</span>
+              <strong>Split-payment attack</strong>
+              <span>1.40 + 1.40 tUSD8 · cumulative 2.80 &gt; 2.50 purchase cap</span>
+            </button>
+            <button class="scenario sc-thin" data-scenario="thin">
+              <span class="sc-verdict">◐ → ✓</span>
+              <strong>Thin evidence, topped up</strong>
+              <span>0.30 tUSD8 · 1 evidence ID → REVIEW, agent adds evidence → ALLOW</span>
+            </button>
+          </div>
+
+          <div class="gate-stage" id="gateStage" data-state="idle">
+            <div class="gate-node gate-node-agent"><span class="gate-node-icon">🤖</span><span>Agent</span></div>
+            <div class="gate-track"><span class="coin" id="simCoin">◉</span></div>
+            <div class="gate-door">
+              <span class="gate-bar"></span><span class="gate-bar"></span><span class="gate-bar"></span><span class="gate-bar"></span>
+              <span class="gate-sign" id="simGateSign">GATE READY</span>
+            </div>
+            <div class="gate-track gate-track-out"></div>
+            <div class="gate-node gate-node-payee"><span class="gate-node-icon">🏪</span><span>Payee</span></div>
+          </div>
+
+          <div class="sim-state" id="simState"></div>
+          <div class="log" id="simLog" aria-live="polite"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div><h3>Run it on-chain</h3><p>Real tUSD8 on Aevum Testnet with your own wallet</p></div>
+          </div>
+          <p class="muted" id="walletStatus">Wallet not connected. Read-only mode already shows live receipts from Aevum Testnet.</p>
+          <form id="payForm" class="pay-form">
+            <label>Payee address
+              <input id="payeeInput" type="text" placeholder="0x…" autocomplete="off" />
+            </label>
+            <div class="form-row">
+              <label>Amount (tUSD8)
+                <input id="amountInput" type="number" step="0.01" min="0.01" value="0.50" />
+              </label>
+              <label>Evidence IDs
+                <input id="evidenceInput" type="number" min="0" max="16" value="3" />
+              </label>
+            </div>
+            <label>Purchase label
+              <input id="purchaseInput" type="text" value="invoice-1042" autocomplete="off" />
+            </label>
+            <label class="check">
+              <input id="dupInput" type="checkbox" /> Duplicate an evidence ID (triggers BLOCK)
+            </label>
+            <button type="submit" class="btn btn-primary btn-block" id="payBtn" disabled>Escrow &amp; evaluate payment</button>
+          </form>
+          <div id="payLog" class="log log-sm" aria-live="polite"></div>
+          <div id="ownerPanel" class="owner-panel" hidden>
+            <h4>Owner review queue</h4>
+            <p class="muted">You are connected as the contract owner. Approve releases escrow to the payee; reject refunds the agent.</p>
+            <div id="reviewQueue"></div>
+          </div>
+          <div class="policy-mini">
+            <strong>Demo policy</strong>
+            <span>per-tx cap 3.00 · purchase cap 2.50 · daily cap 10.00 · approval ≥ 1.50 · min 2 evidence IDs</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>SpendGate · Built for <a href="https://qday.io/builder-challenge" target="_blank" rel="noopener">Aevum Builder Challenge #1</a> (QDay) · QDay Aevum Testnet (44005) · Testnet only — tUSD8 has no monetary value · <a id="footerRepo" target="_blank" rel="noopener">GitHub repository</a></p>
+    </footer>
+  </div>
+</div>
+
+<!-- ======================= PAYMENT DRAWER ======================= -->
+<div class="drawer-scrim" id="drawerScrim"></div>
+<aside class="drawer" id="paymentDrawer" aria-hidden="true">
+  <div class="drawer-head">
     <div>
-      <h1>SpendGate</h1>
-      <p>Evidence-gated stablecoin payments for AI agents</p>
+      <div class="drawer-eyebrow" id="drawerEyebrow">Payment</div>
+      <h2 id="drawerTitle">—</h2>
     </div>
+    <button class="icon-btn" id="drawerClose" aria-label="Close payment details">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
   </div>
-  <div class="topbar-actions">
-    <span class="badge badge-chain" id="chainBadge">QDay Aevum Testnet · 44005</span>
-    <button id="connectBtn" class="btn btn-primary">Connect wallet</button>
-  </div>
-</header>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
 
-<main>
-  <section class="hero card">
-    <h2>Your agent wants to spend. SpendGate checks the evidence first.</h2>
-    <p>
-      An AI agent locks <strong>tUSD8</strong> in escrow together with a bundle of evidence IDs.
-      SpendGate evaluates the bundle against the agent's policy <em>before</em> any money moves:
-    </p>
-    <div class="decision-row">
-      <div class="decision decision-allow"><span class="decision-name">ALLOW</span><span>Evidence and budgets pass. Funds release to the payee.</span></div>
-      <div class="decision decision-review"><span class="decision-name">REVIEW</span><span>A human should look. Funds stay in escrow until the owner approves or rejects.</span></div>
-      <div class="decision decision-block"><span class="decision-name">BLOCK</span><span>A hard rule failed. Funds refund to the agent in the same transaction.</span></div>
-    </div>
-    <p class="muted">
-      Every decision writes a receipt to an on-chain evidence log whose hash chains to the previous receipt —
-      so the audit trail cannot be quietly rewritten. Hard rules include duplicate or reused evidence and a
-      <strong>cumulative per-purchase cap</strong> that closes the split-payment bypass.
-    </p>
-    <div class="contract-line" id="contractLine"></div>
-  </section>
-
-  <section class="grid-2">
-    <div class="card">
-      <h3>Try the three scenarios</h3>
-      <p class="muted">Simulation mode mirrors the contract policy in your browser — no wallet or tokens needed.
-        Connect a wallet on Aevum Testnet to run the same flows for real.</p>
-      <div class="scenario-buttons">
-        <button class="btn btn-allow" data-scenario="allow">1 · Clean payment → ALLOW</button>
-        <button class="btn btn-review" data-scenario="review">2 · Large payment → REVIEW</button>
-        <button class="btn btn-block" data-scenario="block">3 · Split payment → BLOCK</button>
-      </div>
-      <div id="simLog" class="log" aria-live="polite">
-        <p class="muted">Pick a scenario. Policy: per-tx cap 3.00 · purchase cap 2.50 · daily cap 10.00 · approval threshold 1.50 · minimum 2 evidence IDs.</p>
-      </div>
-    </div>
-
-    <div class="card">
-      <h3>Run it on-chain</h3>
-      <p class="muted" id="walletStatus">Wallet not connected. Read-only mode below already shows live receipts from Aevum Testnet.</p>
-      <form id="payForm">
-        <label>Payee address
-          <input id="payeeInput" type="text" placeholder="0x…" autocomplete="off" />
-        </label>
-        <label>Amount (tUSD8)
-          <input id="amountInput" type="number" step="0.01" min="0.01" value="0.50" />
-        </label>
-        <label>Purchase label
-          <input id="purchaseInput" type="text" value="invoice-1042" autocomplete="off" />
-        </label>
-        <label>Evidence IDs (count)
-          <input id="evidenceInput" type="number" min="0" max="16" value="3" />
-        </label>
-        <label class="check">
-          <input id="dupInput" type="checkbox" /> Duplicate an evidence ID (triggers BLOCK)
-        </label>
-        <button type="submit" class="btn btn-primary" id="payBtn" disabled>Escrow &amp; evaluate payment</button>
-      </form>
-      <div id="payLog" class="log" aria-live="polite"></div>
-      <div id="ownerPanel" class="owner-panel" hidden>
-        <h4>Owner review queue</h4>
-        <p class="muted">You are connected as the contract owner. Approve releases escrow to the payee; reject refunds the agent.</p>
-        <div id="reviewQueue"></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="section-head">
-      <h3>Live evidence log — Aevum Testnet</h3>
-      <button id="refreshBtn" class="btn btn-ghost">Refresh from chain</button>
-    </div>
-    <p class="muted" id="logStatus">Reading DecisionRecorded events from the Aevum RPC…</p>
-    <div class="table-wrap">
-      <table id="receiptsTable">
-        <thead>
-          <tr>
-            <th>#</th><th>Decision</th><th>Reason</th><th>Amount</th><th>Agent → Payee</th><th>Receipt hash</th><th>Tx</th>
-          </tr>
-        </thead>
-        <tbody id="receiptsBody">
-          <tr><td colspan="7" class="muted">No receipts loaded yet.</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="muted small">Events are read in chunks of at most 1,000 blocks (the Aevum RPC limit) starting from the deploy block. Each receipt hash is <code>keccak256(prevHash, paymentId, decision, reason, evidenceDigest, amount, payee, agent, timestamp)</code> — recompute it from the table to verify the chain.</p>
-  </section>
-
-  <section class="card">
-    <h3>How it works</h3>
-    <ol class="steps">
-      <li><strong>Agent escrows.</strong> <code>createPayment(payee, amount, purchaseId, evidenceIds, evidenceDigest)</code> pulls tUSD8 into SpendGate and stores the evidence bundle.</li>
-      <li><strong>Contract evaluates.</strong> Hard rules first (no/duplicate/reused evidence, digest mismatch, per-tx cap, cumulative purchase cap), then soft rules (evidence minimum, approval threshold, daily cap, payee allowlist, contradiction flag).</li>
-      <li><strong>Money moves only on ALLOW.</strong> REVIEW keeps funds escrowed; the owner approves (release) or rejects (refund); stale reviews expire back to the agent. The agent can add evidence to a REVIEW payment and it re-evaluates automatically.</li>
-      <li><strong>Receipts chain.</strong> Every decision emits <code>DecisionRecorded</code> with a hash linked to the previous receipt — a tamper-evident audit log for agent spending.</li>
-    </ol>
-    <p class="muted">Trust model: the owner manages policies and review decisions but can never redirect escrowed funds anywhere except the original payee or back to the agent. There is no withdrawal function.</p>
-  </section>
-</main>
-
-<footer>
-  <p>SpendGate · Built for <a href="https://qday.io/builder-challenge" target="_blank" rel="noopener">Aevum Builder Challenge #1</a> (QDay) · Testnet only — tUSD8 has no monetary value · <a id="repoLink" href="#" target="_blank" rel="noopener">GitHub repository</a></p>
-</footer>
+<div class="toast" id="toast" hidden></div>
 
 <script src="app.js"></script>
 </body>

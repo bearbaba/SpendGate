@@ -5,6 +5,10 @@
 
 > Your agent wants to spend. SpendGate checks the evidence first.
 
+![SpendGate dashboard — live gate activity on Aevum Testnet](docs/screenshots/overview.png)
+
+The live dashboard at **[bearbaba.github.io/SpendGate](https://bearbaba.github.io/SpendGate/)** is a sidebar app shell over the real contract: gate KPIs, a decision-mix chart, a payments table with a per-payment evidence file (decision timeline, evidence IDs, receipt link, explorer links), policy & budget gauges read from `policies(agent)`, the full receipt hash chain with **in-browser chain verification**, and a demo runner with an animated gate for the ALLOW / REVIEW / BLOCK scenarios plus real testnet payments via wallet.
+
 AI agents that hold stablecoins can pay the wrong invoice, pay it twice, or split one large purchase into many small payments that slip under per-transaction limits. SpendGate is a payment gate that sits between the agent and the payee: the agent locks tUSD8 in escrow together with a bundle of evidence IDs, and the contract evaluates the bundle against the agent's policy **before** any money moves. Every payment gets one of three decisions, recorded in a hash-chained on-chain evidence log.
 
 ## The three decisions
@@ -57,7 +61,7 @@ Anyone can recompute the chain from public events (`computeReceiptHash` is expos
 
 - **`contracts/SpendGate.sol`** — the gate: agent policies, escrow, evidence/budget evaluation, review resolution, contradiction flags, receipt chain. Zero external Solidity dependencies; hand-rolled reentrancy guard; Shanghai-safe bytecode (no Cancun opcodes).
 - **`contracts/MockUSD8.sol`** — local tUSD8 stand-in (6 decimals, open mint) for tests only.
-- **`docs/`** — static frontend (no build step): live evidence-log reader over the Aevum RPC, a policy simulation anyone can run without a wallet, and live payment + owner-review flows via MetaMask.
+- **`docs/`** — static frontend (no build step, self-hosted ethers + fonts): sidebar dashboard reading totals, policy, payments and the receipt chain live from the Aevum RPC, in-browser receipt-chain verification, a policy simulation anyone can run without a wallet, and live payment + owner-review flows via MetaMask. If the RPC is unreachable it falls back to the verified demo snapshot and says so.
 - **`scripts/`** — `deploy.js` (deploy + register demo agent), `demo.js` (six-payment evidence run), `check.js` (read-only status).
 
 ## Deployment (Aevum Testnet)
