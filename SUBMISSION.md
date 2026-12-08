@@ -25,7 +25,7 @@ Companion contract PayeeGate covers Confirmation of Payee: the payee signs the p
 ## Links
 
 - GitHub: https://github.com/bearbaba/SpendGate
-- Live demo: https://bearbaba.github.io/SpendGate/
+- Live demo: https://bearbaba.github.io/SpendGate/ — sidebar dashboard over the live contract: gate KPIs, payments table with a per-payment evidence file (decision timeline, evidence IDs, receipt link), policy & budget gauges read from `policies(agent)`, the full receipt hash chain with one-click in-browser verification against `lastReceiptHash`, and an animated demo runner for the ALLOW / REVIEW / BLOCK scenarios plus real testnet payments via wallet.
 - Demo video (2:28, real evidence, English voiceover + subtitles): https://github.com/bearbaba/SpendGate/releases/download/v1.0.0/spendgate-demo-v2.mp4 (release: https://github.com/bearbaba/SpendGate/releases/tag/v1.0.0)
 - SpendGate contract: https://explorer-test.qday.info/address/0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c
 - Deploy tx: https://explorer-test.qday.info/tx/0xb612e7103eda055a8b1f0678c38ba94996fd3ac4b9443876bb2c98793326c654
