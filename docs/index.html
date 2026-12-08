@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>SpendGate — Evidence-Gated Agent Payments on Aevum</title>
+<meta name="description" content="SpendGate checks an AI agent's payment evidence and budgets before tUSD8 moves: ALLOW, REVIEW or BLOCK, with a hash-chained on-chain receipt for every decision. Built for Aevum Builder Challenge #1 on QDay Aevum Testnet." />
+<link rel="stylesheet" href="styles.css" />
+<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">SG</div>
+    <div>
+      <h1>SpendGate</h1>
+      <p>Evidence-gated stablecoin payments for AI agents</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span class="badge badge-chain" id="chainBadge">QDay Aevum Testnet · 44005</span>
+    <button id="connectBtn" class="btn btn-primary">Connect wallet</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero card">
+    <h2>Your agent wants to spend. SpendGate checks the evidence first.</h2>
+    <p>
+      An AI agent locks <strong>tUSD8</strong> in escrow together with a bundle of evidence IDs.
+      SpendGate evaluates the bundle against the agent's policy <em>before</em> any money moves:
+    </p>
+    <div class="decision-row">
+      <div class="decision decision-allow"><span class="decision-name">ALLOW</span><span>Evidence and budgets pass. Funds release to the payee.</span></div>
+      <div class="decision decision-review"><span class="decision-name">REVIEW</span><span>A human should look. Funds stay in escrow until the owner approves or rejects.</span></div>
+      <div class="decision decision-block"><span class="decision-name">BLOCK</span><span>A hard rule failed. Funds refund to the agent in the same transaction.</span></div>
+    </div>
+    <p class="muted">
+      Every decision writes a receipt to an on-chain evidence log whose hash chains to the previous receipt —
+      so the audit trail cannot be quietly rewritten. Hard rules include duplicate or reused evidence and a
+      <strong>cumulative per-purchase cap</strong> that closes the split-payment bypass.
+    </p>
+    <div class="contract-line" id="contractLine"></div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <h3>Try the three scenarios</h3>
+      <p class="muted">Simulation mode mirrors the contract policy in your browser — no wallet or tokens needed.
+        Connect a wallet on Aevum Testnet to run the same flows for real.</p>
+      <div class="scenario-buttons">
+        <button class="btn btn-allow" data-scenario="allow">1 · Clean payment → ALLOW</button>
+        <button class="btn btn-review" data-scenario="review">2 · Large payment → REVIEW</button>
+        <button class="btn btn-block" data-scenario="block">3 · Split payment → BLOCK</button>
+      </div>
+      <div id="simLog" class="log" aria-live="polite">
+        <p class="muted">Pick a scenario. Policy: per-tx cap 3.00 · purchase cap 2.50 · daily cap 10.00 · approval threshold 1.50 · minimum 2 evidence IDs.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Run it on-chain</h3>
+      <p class="muted" id="walletStatus">Wallet not connected. Read-only mode below already shows live receipts from Aevum Testnet.</p>
+      <form id="payForm">
+        <label>Payee address
+          <input id="payeeInput" type="text" placeholder="0x…" autocomplete="off" />
+        </label>
+        <label>Amount (tUSD8)
+          <input id="amountInput" type="number" step="0.01" min="0.01" value="0.50" />
+        </label>
+        <label>Purchase label
+          <input id="purchaseInput" type="text" value="invoice-1042" autocomplete="off" />
+        </label>
+        <label>Evidence IDs (count)
+          <input id="evidenceInput" type="number" min="0" max="16" value="3" />
+        </label>
+        <label class="check">
+          <input id="dupInput" type="checkbox" /> Duplicate an evidence ID (triggers BLOCK)
+        </label>
+        <button type="submit" class="btn btn-primary" id="payBtn" disabled>Escrow &amp; evaluate payment</button>
+      </form>
+      <div id="payLog" class="log" aria-live="polite"></div>
+      <div id="ownerPanel" class="owner-panel" hidden>
+        <h4>Owner review queue</h4>
+        <p class="muted">You are connected as the contract owner. Approve releases escrow to the payee; reject refunds the agent.</p>
+        <div id="reviewQueue"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="section-head">
+      <h3>Live evidence log — Aevum Testnet</h3>
+      <button id="refreshBtn" class="btn btn-ghost">Refresh from chain</button>
+    </div>
+    <p class="muted" id="logStatus">Reading DecisionRecorded events from the Aevum RPC…</p>
+    <div class="table-wrap">
+      <table id="receiptsTable">
+        <thead>
+          <tr>
+            <th>#</th><th>Decision</th><th>Reason</th><th>Amount</th><th>Agent → Payee</th><th>Receipt hash</th><th>Tx</th>
+          </tr>
+        </thead>
+        <tbody id="receiptsBody">
+          <tr><td colspan="7" class="muted">No receipts loaded yet.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted small">Events are read in chunks of at most 1,000 blocks (the Aevum RPC limit) starting from the deploy block. Each receipt hash is <code>keccak256(prevHash, paymentId, decision, reason, evidenceDigest, amount, payee, agent, timestamp)</code> — recompute it from the table to verify the chain.</p>
+  </section>
+
+  <section class="card">
+    <h3>How it works</h3>
+    <ol class="steps">
+      <li><strong>Agent escrows.</strong> <code>createPayment(payee, amount, purchaseId, evidenceIds, evidenceDigest)</code> pulls tUSD8 into SpendGate and stores the evidence bundle.</li>
+      <li><strong>Contract evaluates.</strong> Hard rules first (no/duplicate/reused evidence, digest mismatch, per-tx cap, cumulative purchase cap), then soft rules (evidence minimum, approval threshold, daily cap, payee allowlist, contradiction flag).</li>
+      <li><strong>Money moves only on ALLOW.</strong> REVIEW keeps funds escrowed; the owner approves (release) or rejects (refund); stale reviews expire back to the agent. The agent can add evidence to a REVIEW payment and it re-evaluates automatically.</li>
+      <li><strong>Receipts chain.</strong> Every decision emits <code>DecisionRecorded</code> with a hash linked to the previous receipt — a tamper-evident audit log for agent spending.</li>
+    </ol>
+    <p class="muted">Trust model: the owner manages policies and review decisions but can never redirect escrowed funds anywhere except the original payee or back to the agent. There is no withdrawal function.</p>
+  </section>
+</main>
+
+<footer>
+  <p>SpendGate · Built for <a href="https://qday.io/builder-challenge" target="_blank" rel="noopener">Aevum Builder Challenge #1</a> (QDay) · Testnet only — tUSD8 has no monetary value · <a id="repoLink" href="#" target="_blank" rel="noopener">GitHub repository</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>

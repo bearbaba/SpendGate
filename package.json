@@ -1,0 +1,20 @@
+{
+  "name": "spendgate",
+  "version": "1.0.0",
+  "description": "SpendGate — evidence-gated stablecoin payments for AI agents on QDay Aevum Testnet",
+  "license": "MIT",
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "deploy:aevum": "hardhat run scripts/deploy.js --network aevum",
+    "demo:aevum": "hardhat run scripts/demo.js --network aevum",
+    "check:aevum": "hardhat run scripts/check.js --network aevum"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-chai-matchers": "^2.0.0",
+    "@nomicfoundation/hardhat-ethers": "^3.0.0",
+    "chai": "^4.4.1",
+    "ethers": "^6.13.0",
+    "hardhat": "^2.22.0"
+  }
+}
