@@ -12,8 +12,8 @@ const CONFIG = {
   rpc: "https://rpc-test.qday.info",
   explorer: "https://explorer-test.qday.info",
   token: "0x456569838f1d43009A91ebA4263147Afd7233483",
-  spendGate: "0x0000000000000000000000000000000000000000", // replaced after deploy
-  deployBlock: 0, // replaced after deploy
+  spendGate: "0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c",
+  deployBlock: 5166794,
   repo: "https://github.com/bearbaba/SpendGate",
 };
 

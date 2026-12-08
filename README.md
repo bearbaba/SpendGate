@@ -65,8 +65,10 @@ Anyone can recompute the chain from public events (`computeReceiptHash` is expos
 <!-- DEPLOYMENT:BEGIN -->
 | Item | Value |
 |---|---|
-| SpendGate | _pending faucet funding — see `deployments/aevum.json` after `npm run deploy:aevum`_ |
-| Deploy tx | _pending_ |
+| SpendGate | [`0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c`](https://explorer-test.qday.info/address/0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c) (block 5,166,794) |
+| Deploy tx | [`0xb612e710…26c654`](https://explorer-test.qday.info/tx/0xb612e7103eda055a8b1f0678c38ba94996fd3ac4b9443876bb2c98793326c654) |
+| Demo run | Six payments exercising every decision path — tx hashes in [`DEMO_EVIDENCE.md`](DEMO_EVIDENCE.md): 4.20 tUSD8 released, 2.15 refunded, escrow ends at 0 |
+| Companion | PayeeGate (Confirmation-of-Payee escrow): [`0x1fbD28FB3611ECfe03E6B4E5769FbdCf23c83703`](https://explorer-test.qday.info/address/0x1fbD28FB3611ECfe03E6B4E5769FbdCf23c83703) |
 | tUSD8 | [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) |
 | Chain / RPC / Explorer | 44005 · `https://rpc-test.qday.info` · [explorer-test.qday.info](https://explorer-test.qday.info) |
 | Live demo | GitHub Pages (`docs/`) — link in the DoraHacks submission |

@@ -1,0 +1,25 @@
+{
+  "network": "QDay Aevum Testnet",
+  "chainId": 44005,
+  "rpc": "https://rpc-test.qday.info",
+  "explorer": "https://explorer-test.qday.info",
+  "token": {
+    "symbol": "tUSD8",
+    "address": "0x456569838f1d43009A91ebA4263147Afd7233483",
+    "decimals": 6
+  },
+  "spendGate": "0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c",
+  "deployTx": "0xb612e7103eda055a8b1f0678c38ba94996fd3ac4b9443876bb2c98793326c654",
+  "deployBlock": 5166794,
+  "owner": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0",
+  "agent": "0xFC9eD9C21195177759Ff17cf8B89E16C8599401b",
+  "deployedAt": "2026-12-08T04:08:25.709Z",
+  "explorerLinks": {
+    "contract": "https://explorer-test.qday.info/address/0x0C2ce5EC0908090289F9a8c24e25c4785C9D6d3c",
+    "deployTx": "https://explorer-test.qday.info/tx/0xb612e7103eda055a8b1f0678c38ba94996fd3ac4b9443876bb2c98793326c654",
+    "token": "https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483"
+  },
+  "registerAgentTx": "0x4c2e239156b2985ab64c0aa32c2b489366e50f23c35c02911e3929d2d17f3d81",
+  "payee": "0x1d60F820e7A7466648C0CBCDBA1C037008D1581f",
+  "demoRunAt": "2026-12-08T04:09:26.910Z"
+}
