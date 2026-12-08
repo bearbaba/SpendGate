@@ -71,7 +71,8 @@ Anyone can recompute the chain from public events (`computeReceiptHash` is expos
 | Companion | PayeeGate (Confirmation-of-Payee escrow): [`0x1fbD28FB3611ECfe03E6B4E5769FbdCf23c83703`](https://explorer-test.qday.info/address/0x1fbD28FB3611ECfe03E6B4E5769FbdCf23c83703) |
 | tUSD8 | [`0x456569838f1d43009A91ebA4263147Afd7233483`](https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483) |
 | Chain / RPC / Explorer | 44005 · `https://rpc-test.qday.info` · [explorer-test.qday.info](https://explorer-test.qday.info) |
-| Live demo | GitHub Pages (`docs/`) — link in the DoraHacks submission |
+| Live demo | https://bearbaba.github.io/SpendGate/ |
+| Demo video | [spendgate-demo-v2.mp4 (2:28)](https://github.com/bearbaba/SpendGate/releases/download/v1.0.0/spendgate-demo-v2.mp4) — release [v1.0.0](https://github.com/bearbaba/SpendGate/releases/tag/v1.0.0) |
 <!-- DEPLOYMENT:END -->
 
 Explorer contract verification is not available on Aevum yet (per the starter kit), so this repo is the verified source: the deployed bytecode is compiled from `contracts/SpendGate.sol` at the commit linked in the submission, and `DEMO_EVIDENCE.md` lists the transactions that exercise every decision path.
@@ -121,7 +122,7 @@ Key files are also supported (`AEVUM_OWNER_KEY_FILE`, `AEVUM_AGENT_KEY_FILE`) �
 
 ## Demo script (what `demo:aevum` proves on-chain)
 
-Sized to fit the 5 tUSD8 Discord faucet budget; total released 4.60 tUSD8:
+Sized to fit a 5 tUSD8 testnet faucet budget; total released 4.20 tUSD8, refunded 2.15, escrow ends at 0:
 
 1. **ALLOW** 0.50 — clean evidence, under all caps
 2. **ALLOW** 1.40 — first half of a split purchase
